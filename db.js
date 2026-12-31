@@ -250,26 +250,31 @@ export async function subscribeRoom(room, callback) {
   const unsubscribe = () => roomListeners.get(room)?.delete(callback);
 
   if (mode === "firebase") {
-    const unsubRoom = fb.onValue(fb.ref(fb.db, `rooms/${room}`), (snap) => {
-      const val = snap.val() || {};
-      const cache = cacheFor(room);
-      cache.meta = val.meta || null;
-      cache.entries = val.entries || {};
-      cache.winners = val.winners || {};
-      emit(room);
-    });
-    const unsubMember = fb.onValue(
-      fb.ref(fb.db, `rooms/${room}/members/${uid}`),
-      (snap) => {
-        cacheFor(room).mySlot = snap.val() || null;
+    // 規則只給 meta/entries/winners 子節點 .read、members 僅本人可讀，
+    // 監聽 rooms/{room} 父節點會被 permission denied，必須分開監聽。
+    const cache = cacheFor(room);
+    const unsubs = [
+      fb.onValue(fb.ref(fb.db, `rooms/${room}/meta`), (snap) => {
+        cache.meta = snap.val() || null;
         emit(room);
-      }
-    );
+      }),
+      fb.onValue(fb.ref(fb.db, `rooms/${room}/entries`), (snap) => {
+        cache.entries = snap.val() || {};
+        emit(room);
+      }),
+      fb.onValue(fb.ref(fb.db, `rooms/${room}/winners`), (snap) => {
+        cache.winners = snap.val() || {};
+        emit(room);
+      }),
+      fb.onValue(fb.ref(fb.db, `rooms/${room}/members/${uid}`), (snap) => {
+        cache.mySlot = snap.val() || null;
+        emit(room);
+      }),
+    ];
     await new Promise((r) => setTimeout(r, 800));
     return () => {
       unsubscribe();
-      unsubRoom();
-      unsubMember();
+      unsubs.forEach((u) => u());
     };
   }
 
@@ -327,6 +332,8 @@ export async function joinRoom(room, wish) {
           [`entries/${slot}`]: { wish: trimmed },
           [`members/${uid}`]: slot,
         });
+        cacheFor(room).entries[slot] = { wish: trimmed };
+        cacheFor(room).mySlot = slot;
       } else if (mode === "mqtt") {
         await mqttPublish(`${MQTT_TOPIC_PREFIX}/${room}/entries/${slot}`, {
           wish: trimmed,
