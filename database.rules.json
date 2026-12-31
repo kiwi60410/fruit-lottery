@@ -1,0 +1,54 @@
+{
+    "rules": {
+        "hosts": {
+            "$room": {
+                "$uid": {
+                    ".read": "auth.uid === $uid",
+                    ".validate": "newData.val() === root.child('secrets/'+$room).val()",
+                    ".write": "auth.uid === $uid"
+                }
+            }
+        },
+        "rooms": {
+            "$room": {
+                "entries": {
+                    "$slot": {
+                        "$other": {
+                            ".validate": false
+                        },
+                        ".validate": "$slot.matches(/^f[1-5]?[0-9]$/) && newData.hasChildren(['wish'])",
+                        ".write": "auth != null && !data.exists() && root.child('rooms/'+$room+'/meta').exists() && !root.child('rooms/'+$room+'/members/'+auth.uid).exists() && newData.parent().parent().child('members/'+auth.uid).val() === $slot",
+                        "wish": {
+                            ".validate": "newData.isString() && newData.val().length <= 100"
+                        }
+                    },
+                    ".read": "auth != null"
+                },
+                "members": {
+                    "$uid": {
+                        ".read": "auth.uid === $uid",
+                        ".validate": "newData.isString()",
+                        ".write": "auth.uid === $uid && !data.exists() && !root.child('rooms/'+$room+'/entries/'+newData.val()).exists() && newData.parent().parent().child('entries/'+newData.val()).exists()"
+                    }
+                },
+                "meta": {
+                    ".read": "auth != null",
+                    ".write": "auth != null && !data.exists()"
+                },
+                "winners": {
+                    "$slot": {
+                        ".validate": "newData.val() === now",
+                        ".write": "!data.exists() && root.child('hosts/'+$room+'/'+auth.uid).exists() && root.child('rooms/'+$room+'/entries/'+$slot).exists()"
+                    },
+                    ".read": "auth != null"
+                }
+            }
+        },
+        "secrets": {
+            "$room": {
+                ".validate": "newData.isString() && newData.val().length >= 12",
+                ".write": "auth != null && !data.exists() && !root.child('rooms/'+$room+'/meta').exists()"
+            }
+        }
+    }
+}

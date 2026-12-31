@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍓 匿名抽籤</title>
+  <meta name="description" content="免登入匿名抽籤，送出立即配發水果代號，多人即時同步。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="card header">
+      <div class="header-top">
+        <h1>🍓 匿名抽籤</h1>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="切換深淺色模式">🌙</button>
+      </div>
+      <p class="room-line">
+        <span id="modeLabel" class="badge">載入中…</span>
+        <span>房間代號：<strong id="roomCode">--------</strong></span>
+      </p>
+      <div class="row wrap">
+        <button id="copyJoinUrl" class="btn secondary" type="button">🔗 複製加入網址</button>
+        <button id="newRoom" class="btn secondary" type="button">開新房間</button>
+      </div>
+      <p class="hint">貼到 LINE 分享給大家，點開即可匿名領取水果代號！</p>
+      <div id="hostCodeBox" class="host-code" hidden>
+        <p>🔑 主辦人代號（只顯示給開房者，請妥善保存，換裝置開獎時需要）：</p>
+        <div class="row">
+          <code id="hostCodeText"></code>
+          <button id="copyHostCode" class="btn small" type="button">複製</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="joinTitle">
+      <h2 id="joinTitle">✏️ 我要參加抽籤</h2>
+      <p class="hint">免登入・送出立即配發水果代號</p>
+      <form id="joinForm">
+        <label class="sr-only" for="wishInput">想參加的內容、心願或匿名留言</label>
+        <textarea id="wishInput" rows="3" maxlength="100"
+          placeholder="輸入你想參加的內容、心願或匿名留言...（最多 100 字）" required></textarea>
+        <button id="joinBtn" class="btn primary" type="submit">送出加入</button>
+      </form>
+      <p id="mySlot" class="my-slot" hidden></p>
+    </section>
+
+    <section class="card draw" aria-labelledby="drawTitle">
+      <h2 id="drawTitle" class="sr-only">開獎區</h2>
+      <p id="drawStatus" class="draw-status">目前尚未開獎</p>
+      <p id="drawResult" class="draw-result">🎁 ???</p>
+      <p class="hint">剩餘可抽：<strong id="remainingCount">0</strong> 位</p>
+      <button id="drawBtn" class="btn primary" type="button" disabled>🔒 等待主辦人開始抽獎...</button>
+      <div id="unlockBox">
+        <button id="showUnlock" class="btn ghost" type="button">我是主辦人？輸入代號解鎖</button>
+        <form id="unlockForm" hidden>
+          <label class="sr-only" for="hostCodeInput">主辦人代號</label>
+          <input id="hostCodeInput" type="text" autocomplete="off" placeholder="輸入 12 碼主辦人代號">
+          <button class="btn secondary" type="submit">解鎖</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="membersTitle">
+      <h2 id="membersTitle">👥 已加入匿名名單 <span id="memberCount" class="badge">0 人</span></h2>
+      <ul id="memberList" class="member-list"></ul>
+      <p id="memberEmpty" class="hint">還沒有人加入，快輸入內容領取你的水果代號吧！</p>
+    </section>
+
+    <section class="card" aria-labelledby="winnersTitle">
+      <h2 id="winnersTitle">🏆 中獎紀錄 <span id="winnerCount" class="badge">0 筆</span></h2>
+      <ol id="winnerList" class="winner-list"></ol>
+      <p id="winnerEmpty" class="hint">抽出的中獎水果代號會記錄在這裡</p>
+      <button id="copyWinners" class="btn secondary" type="button">📋 複製紀錄</button>
+    </section>
+
+    <footer class="footer">
+      匿名抽籤・水果代號保護隱私・多人即時雲端同步<br>
+      <small>聚會娛樂用途：同步經公開伺服器傳送，請勿輸入敏感內容。</small>
+    </footer>
+    <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
